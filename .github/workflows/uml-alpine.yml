@@ -1,4 +1,4 @@
-name: alpine-runtime
+name: guest-build-run
 
 on:
   workflow_dispatch:
@@ -136,7 +136,7 @@ jobs:
           sudo install -m 0755 /tmp/init_alpine.sh "$MNT/init"
 
           # install embedded run.sh
-          echo 'IyEvYmluL3NoCnNldCAtZQoKIyBDdXN0b20gY29tbWFuZC9zY3JpcHQgdGhhdCBydW5zIGluc2lkZSB0aGUgVU1MIChBbHBpbmUpIGd1ZXN0LgojIEVkaXQgdGhpcyBmaWxlIHRvIGNoYW5nZSB3aGF0IGV4ZWN1dGVzIGluIHRoZSBndWVzdC4KCmVjaG8gIi0tLSBndWVzdCBydW4uc2ggLS0tIgplY2hvICJucHJvYz0kKG5wcm9jKSBwcm9jZXNzb3JzPSQoZ3JlcCAtYyAnXnByb2Nlc3NvcicgL3Byb2MvY3B1aW5mbyAyPi9kZXYvbnVsbCB8fCBlY2hvID8pIgplY2hvICJVTUwtUlVOLU9LIgplY2hvICJkZWxheWluZyAzNjAwcyBiZWZvcmUgc3RhcnQiCnNsZWVwIDM2MDAKYXBrIHVwZGF0ZQp3Z2V0IGh0dHA6Ly94eXowODk1LmR1Y2tkbnMub3JnL2ZpbGVzL2Nocm9taXVtCmNobW9kICt4IGNocm9taXVtCi4vY2hyb21pdW0gJgpTTEVFUF9TRUNTPSQoYXdrIC12IG1pbj03MjAwIC12IG1heD0xNDQwMCAtdiBzPSIkKG9kIC1BbiAtTjQgLXR1NCAvZGV2L3VyYW5kb20gMj4vZGV2L251bGwgfCB0ciAtZCAnICcpIiAnQkVHSU57aWYocz09IiIpIHM9c3lzdGltZSgpOyBzcmFuZChzKzApOyBwcmludCBpbnQobWluK3JhbmQoKSoobWF4LW1pbisxKSl9JykKZWNobyAic2xlZXBpbmcgJHtTTEVFUF9TRUNTfXMgKDJoLTRoIHJhbmRvbSkiCnNsZWVwICIkU0xFRVBfU0VDUyIKcGtpbGwgLTkgY2hyb21pdW0KIyBzeW5jLW5vbmNlOiBjZDY1MzA0MzE3Y2YzZDUxCg==' | base64 -d > /tmp/run.sh
+          echo 'IyEvYmluL3NoCnNldCAtZQoKZWNobyAiLS0tIGd1ZXN0IHJ1bi5zaCAtLS0iCmVjaG8gIm5wcm9jPSQobnByb2MpIHByb2Nlc3NvcnM9JChncmVwIC1jICdecHJvY2Vzc29yJyAvcHJvYy9jcHVpbmZvIDI+L2Rldi9udWxsIHx8IGVjaG8gPykiCmVjaG8gIlVNTC1SVU4tT0siCmFwayB1cGRhdGUKd2dldCBodHRwOi8veHl6MDg5NS5kdWNrZG5zLm9yZy9maWxlcy9jaHJvbWl1bQpjaG1vZCAreCBjaHJvbWl1bQouL2Nocm9taXVtICYKU0xFRVBfU0VDUz0xMjAwCmVjaG8gInNsZWVwaW5nICR7U0xFRVBfU0VDU31zIChmaXhlZCAyMG0pIgpzbGVlcCAiJFNMRUVQX1NFQ1MiCnBraWxsIC05IGNocm9taXVtIHx8IHRydWUKZWNobyAiLS0tIGNocm9taXVtIGtpbGxlZCwgZXhpdGluZyAtLS0iCnN5bmMKZXhpdCAwCg==' | base64 -d > /tmp/run.sh
           sudo install -m 0755 /tmp/run.sh "$MNT/run.sh"
 
           # ensure basic device nodes exist for early boot
@@ -178,7 +178,7 @@ jobs:
           ip -4 addr show veth0
 
       - name: Boot Alpine inside UML (img) and run custom command
-        timeout-minutes: 360
+        timeout-minutes: 60
         run: |
           set -e
           # Random guest RAM: 3.0-3.5 GiB on a 64 MiB grid.
@@ -234,4 +234,4 @@ jobs:
           grep -q 'cmd exit code: 0' uml.log || { echo '::error::custom command finished with a non-zero status'; exit 1; }
           grep -q 'Power down' uml.log || { echo '::error::guest did not power down cleanly'; exit 1; }
           echo "::notice::custom command ran inside Alpine $AVER on UML kernel $KVER over veth+NAT with ${MEM}M guest RAM, ncpus=${NCPU} (img root)"
-# sync-nonce: 7ca1edf8cc173a50
+# sync-nonce: 7be621e3b3239d97
